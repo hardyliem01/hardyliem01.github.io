@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research | Hardy Salim</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px;
+      margin: 48px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #222;
+    }
+    nav {
+      margin-bottom: 40px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 12px;
+    }
+    nav a {
+      margin-right: 20px;
+      text-decoration: none;
+      color: #0366d6;
+      font-weight: 500;
+    }
+    nav a:hover { text-decoration: underline; }
+    .paper { margin-bottom: 24px; }
+    .paper-title { font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="research.html"><strong>Research</strong></a>
+  </nav>
+
+  <h1>Research</h1>
+
+  <h2>Working Papers &amp; Presentations</h2>
+  <div class="paper">
+    <div class="paper-title">Premature Deindustrialization and Regional Variations in Indonesia</div>
+    <div><em>Presented at the Indonesian Regional Science Association (IRSA) Conference</em> (2026)</div>
+    <p>Part of a regional economic complexity study examining patterns of premature deindustrialization across Indonesian regions.</p>
+  </div>
+
+  <h2>Research Experience &amp; Data Projects</h2>
+  <div class="paper">
+    <div class="paper-title">Indonesian High School Aspirations Project</div>
+    <p>Large-scale data collection and cleaning focused on norms and beliefs of high school students and parents in Indonesia.</p>
+  </div>
+
+  <div class="paper">
+    <div class="paper-title">Women in STEM Data Project</div>
+    <p>Preparation and publication of research data related to women in STEM fields.</p>
+  </div>
+
+</body>
+</html>
