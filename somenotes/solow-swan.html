@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solow-Swan Cobb-Douglas Model</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #000000;
+      --muted: #444444;
+      --line: #999999;
+      --line-light: #dddddd;
+      --surface: #f7f7f7;
+      --ml-blue: #0072BD;
+      --ml-orange: #D95319;
+      --ml-yellow: #EDB120;
+      --ml-purple: #7E2F8E;
+      --ml-green: #77AC30;
+      --ml-cyan: #4DBEEE;
+      --ml-maroon: #A2142F;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    a { color: #0000ee; }
+    a:visited { color: #551a8b; }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    .page-header {
+      max-width: 1120px;
+      margin: 0 auto 14px auto;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--fg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .page-header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .page-header .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar Controls */
+    aside {
+      border: 1px solid var(--line);
+      padding: 14px;
+      background: var(--bg);
+    }
+    aside h2 {
+      font-size: 14px;
+      margin: 0 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--line-light);
+      padding-bottom: 4px;
+    }
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .mobile-toggle {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      .mobile-toggle { display: inline-block; }
+    }
+
+    .section-block { margin-bottom: 16px; }
+    .section-block:last-child { margin-bottom: 0; }
+
+    .btn-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    button, select, input[type="number"] {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 13px;
+      color: var(--fg);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 4px 8px;
+      border-radius: 0;
+    }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { background: #eeeeee; }
+    button:disabled { color: #999; border-color: #ccc; cursor: not-allowed; }
+    button.active {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+    button.primary {
+      border-color: #000;
+      font-weight: bold;
+    }
+
+    .param-item { margin-bottom: 10px; }
+    .param-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .val-btn {
+      border: 0;
+      padding: 1px 4px;
+      background: transparent;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+    .val-btn:hover { background: #efefef; }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #0072BD;
+      cursor: pointer;
+    }
+
+    .tech-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .baseline-box {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--line-light);
+      background: var(--surface);
+      font-size: 11px;
+    }
+
+    /* Main Content */
+    main { min-width: 0; }
+
+    /* KPI Strip as plain bordered table */
+    table.kpi-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    table.kpi-table td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      vertical-align: top;
+      width: 16.66%;
+    }
+    @media (max-width: 720px) {
+      table.kpi-table, table.kpi-table tbody, table.kpi-table tr { display: block; width: 100%; }
+      table.kpi-table tr { display: grid; grid-template-columns: repeat(2, 1fr); }
+      table.kpi-table td { width: auto; }
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); }
+    .kpi-val {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 16px;
+      font-weight: bold;
+      margin: 2px 0;
+    }
+    .kpi-sub { font-size: 11px; color: var(--muted); }
+
+    /* Toolbar & Tabs */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dropdown-wrap { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 4px);
+      width: 245px;
+      background: var(--bg);
+      border: 1px solid var(--fg);
+      padding: 10px;
+      z-index: 40;
+      font-size: 13px;
+    }
+    .dropdown-menu label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    .dropdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line-light);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 12.5px;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0;
+      font-size: 12.5px;
+    }
+    .field-row input[type="number"] {
+      width: 82px;
+      text-align: right;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    /* Animate bar */
+    .anim-bar {
+      border: 1px solid var(--ml-blue);
+      background: #f5f9fc;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .anim-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .anim-scrub-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+      max-width: 260px;
+    }
+
+    /* Figure Box */
+    .figure-box {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+    .fig-header {
+      padding: 8px 12px 2px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .fig-header h2, .fig-header h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .fig-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .fig-legend {
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .chart-divider {
+      border-top: 1px solid var(--line-light);
+    }
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #canvasRow1 { height: 360px; }
+    #canvasRow2 { height: 300px; }
+    #canvasIRFLevels { height: 290px; }
+    #canvasIRFRates { height: 230px; }
+
+    .note-box {
+      border-left: 3px solid var(--fg);
+      background: var(--surface);
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    /* IRF Controls */
+    .irf-controls {
+      border: 1px solid var(--line);
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .irf-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 10px;
+      margin-top: 10px;
+      border-top: 1px solid var(--line-light);
+    }
+    @media (max-width: 780px) {
+      .irf-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .irf-grid { grid-template-columns: 1fr; }
+    }
+    .irf-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .irf-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line-light);
+    }
+    .var-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .var-pills button {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+      padding: 2px 6px;
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.summary-table th, table.summary-table td {
+      border-bottom: 1px solid var(--line-light);
+      padding: 5px 8px;
+    }
+    table.summary-table th {
+      border-bottom: 1px solid var(--fg);
+      text-align: right;
+      font-weight: bold;
+    }
+    table.summary-table th:first-child,
+    table.summary-table td:first-child { text-align: left; }
+    table.summary-table td { text-align: right; font-family: "Courier New", Courier, monospace; }
+    table.summary-table td:first-child { font-family: "Times New Roman", Times, serif; }
+
+    /* Popover & Tooltip */
+    .popover {
+      position: fixed;
+      z-index: 50;
+      width: 220px;
+      background: var(--bg);
+      border: 1px solid var(--fg);
+      padding: 10px;
+      font-size: 13px;
+    }
+    .tooltip {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11px;
+      min-width: 175px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div>
+      <h1>Solow-Swan Cobb-Douglas Model</h1>
+      <div class="subtitle">Interactive growth diagram &amp; continuous-time impulse response &middot; <a href="index.html">Back to home</a></div>
+    </div>
+    <button id="btnMobileToggle" type="button" class="mobile-toggle">Controls</button>
+  </header>
+
+  <div class="layout">
+
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebarBody">
+      <div class="section-block">
+        <h2>Technology Type</h2>
+        <div class="btn-grid-3">
+          <button type="button" data-tech="harrod" class="tech-btn active">Harrod</button>
+          <button type="button" data-tech="hicks" class="tech-btn">Hicks</button>
+          <button type="button" data-tech="solow" class="tech-btn">Solow</button>
+        </div>
+        <div class="tech-meta">
+          <div id="techFormula">Y = K<sup>&alpha;</sup>(AL)<sup>1-&alpha;</sup> &middot; labor-augmenting</div>
+          <div id="techBadge" class="mono">g_eff = 0.020</div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2>Parameters <span style="font-weight:normal; font-size:10.5px; text-transform:none;">(click value to edit)</span></h2>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-alpha">Capital share (&alpha;)</label>
+            <button type="button" data-param="alpha" class="val-btn">0.33</button>
+          </div>
+          <input id="slider-alpha" data-param="alpha" type="range" min="0.05" max="0.90" step="0.01" value="0.33" />
+        </div>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-s">Savings rate (s)</label>
+            <button type="button" data-param="s" class="val-btn">0.25</button>
+          </div>
+          <input id="slider-s" data-param="s" type="range" min="0.01" max="0.95" step="0.01" value="0.25" />
+        </div>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-n">Population growth (n)</label>
+            <button type="button" data-param="n" class="val-btn">0.020</button>
+          </div>
+          <input id="slider-n" data-param="n" type="range" min="0" max="0.150" step="0.005" value="0.020" />
+        </div>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-g">Tech growth (g)</label>
+            <button type="button" data-param="g" class="val-btn">0.020</button>
+          </div>
+          <input id="slider-g" data-param="g" type="range" min="0" max="0.150" step="0.005" value="0.020" />
+        </div>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-delta">Depreciation (&delta;)</label>
+            <button type="button" data-param="delta" class="val-btn">0.050</button>
+          </div>
+          <input id="slider-delta" data-param="delta" type="range" min="0.005" max="0.250" step="0.005" value="0.050" />
+        </div>
+
+        <div class="param-item">
+          <div class="param-row">
+            <label for="slider-k0">Initial k&#x0303;<sub>0</sub></label>
+            <button type="button" data-param="k0" class="val-btn" style="color:#D95319;">1.50</button>
+          </div>
+          <input id="slider-k0" data-param="k0" type="range" min="0.10" max="12.00" step="0.05" value="1.50" />
+        </div>
+
+        <div class="btn-grid-2">
+          <div class="param-item">
+            <div class="param-row">
+              <label for="slider-A0">Init. A<sub>0</sub></label>
+              <button type="button" data-param="A0" class="val-btn">1.0</button>
+            </div>
+            <input id="slider-A0" data-param="A0" type="range" min="0.2" max="10.0" step="0.1" value="1.0" />
+          </div>
+          <div class="param-item">
+            <div class="param-row">
+              <label for="slider-L0">Init. L<sub>0</sub></label>
+              <button type="button" data-param="L0" class="val-btn">100</button>
+            </div>
+            <input id="slider-L0" data-param="L0" type="range" min="10" max="1000" step="10" value="100" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2>Baseline</h2>
+        <div class="btn-grid-2">
+          <button id="btnFreeze" type="button" class="primary">Freeze Baseline</button>
+          <button id="btnClearBaseline" type="button" disabled>Clear Baseline</button>
+        </div>
+        <div id="baselineStatus" class="baseline-box mono hidden"></div>
+        <button id="btnResetParams" type="button" style="width:100%; margin-top:6px;">Reset Defaults</button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+      <!-- Summary Metrics Table -->
+      <table class="kpi-table">
+        <tr>
+          <td>
+            <div class="kpi-label">Steady state k&#x0303;*</div>
+            <div id="kpi-kstar" class="kpi-val">4.59</div>
+            <div id="kpi-breakeven" class="kpi-sub mono">n+g<sub>eff</sub>+&delta; = 0.090</div>
+          </td>
+          <td>
+            <div class="kpi-label">y&#x0303;* / c&#x0303;*</div>
+            <div class="kpi-val">
+              <span id="kpi-ystar">1.65</span> / <span id="kpi-cstar" style="color:#0072BD;">1.24</span>
+            </div>
+            <div class="kpi-sub">at steady state</div>
+          </td>
+          <td>
+            <div class="kpi-label">Eff. wage w&#x0303;(k&#x0303;<sub>0</sub>)</div>
+            <div id="kpi-wage" class="kpi-val" style="color:#D95319;">0.766</div>
+            <div class="kpi-sub">tangent intercept</div>
+          </td>
+          <td>
+            <div class="kpi-label">Rental rate r+&delta;</div>
+            <div id="kpi-rental" class="kpi-val" style="color:#A2142F;">0.251</div>
+            <div id="kpi-netr" class="kpi-sub mono">net r = 20.15%</div>
+          </td>
+          <td>
+            <div class="kpi-label">Growth &gamma;<sub>k&#x0303;</sub>(k&#x0303;<sub>0</sub>)</div>
+            <div id="kpi-gk" class="kpi-val" style="color:#77AC30;">+10.05%</div>
+            <div id="kpi-gk-sub" class="kpi-sub">capital deepening</div>
+          </td>
+          <td>
+            <div class="kpi-label">Golden rule k&#x0303;<sub>GR</sub></div>
+            <div id="kpi-kgr" class="kpi-val" style="color:#7E2F8E;">6.95</div>
+            <div id="kpi-sgr" class="kpi-sub mono">s<sub>GR</sub> = &alpha; = 0.33</div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="btn-row">
+          <button type="button" data-tab="eff" class="tab-btn active">Effective-Worker (k&#x0303;)</button>
+          <button type="button" data-tab="per" class="tab-btn">Per-Worker (k)</button>
+          <button type="button" data-tab="lvl" class="tab-btn">Levels (Y vs K)</button>
+          <button type="button" data-tab="irf" class="tab-btn">IRF</button>
+        </div>
+
+        <div class="btn-row">
+          <div class="dropdown-wrap">
+            <button id="btnLabels" type="button">Overlays &#9662;</button>
+            <div id="menuLabels" class="dropdown-menu hidden">
+              <div class="dropdown-head">
+                <span>Display Options</span>
+                <span>
+                  <button type="button" id="btnLabelsAll" style="padding:1px 4px; font-size:11px;">All</button>
+                  <button type="button" id="btnLabelsNone" style="padding:1px 4px; font-size:11px;">None</button>
+                </span>
+              </div>
+              <label><input id="optGoldenRule" type="checkbox" checked /> Golden Rule (k<sub>GR</sub>)</label>
+              <label><input id="optTangent" type="checkbox" checked /> Profit tangent (w&#x0303;, r+&delta;)</label>
+              <label><input id="optVLines" type="checkbox" checked /> Dotted vertical lines</label>
+              <hr style="border:0; border-top:1px solid #ddd; margin:6px 0;" />
+              <label><input id="optPointLabels" type="checkbox" checked /> Point labels (k<sub>0</sub>, k*, k<sub>GR</sub>)</label>
+              <label><input id="optWageLabel" type="checkbox" checked /> Effective wage label (w&#x0303;)</label>
+              <label><input id="optConsBar" type="checkbox" checked /> Consumption bar (c&#x0303;*)</label>
+              <label><input id="optGrowthLabels" type="checkbox" checked /> Growth labels &amp; gap arrows</label>
+              <label><input id="optTicks" type="checkbox" checked /> Axis ticks</label>
+            </div>
+          </div>
+
+          <div class="dropdown-wrap">
+            <button id="btnAxes" type="button"><span id="axisBtnText">Axes: Fixed</span> &#9662;</button>
+            <div id="menuAxes" class="dropdown-menu hidden">
+              <div class="dropdown-head">
+                <span>Axis Bounds (<span id="axesViewName">k&#x0303;</span>)</span>
+                <button id="btnResetAxes" type="button" style="padding:1px 5px; font-size:11px;">Reset</button>
+              </div>
+              <label><input id="optLockAxes" type="checkbox" checked /> Lock axes (fixed frame)</label>
+              <div id="axesManualInputs" style="margin-top:8px; border-top:1px solid #ddd; padding-top:6px;">
+                <div class="field-row"><label for="inpXMax">X Max</label><input id="inpXMax" type="number" step="any" /></div>
+                <div class="field-row"><label for="inpY1Max">Row 1 Y Max</label><input id="inpY1Max" type="number" step="any" /></div>
+                <div class="field-row"><label for="inpY2Max">Row 2 Y Max (%)</label><input id="inpY2Max" type="number" step="any" /></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btnDownloadPng" type="button">Download PNG</button>
+        </div>
+      </div>
+
+      <!-- Animate Shift Bar -->
+      <div id="animBar" class="anim-bar hidden">
+        <div class="anim-top">
+          <div class="btn-row" style="align-items:center;">
+            <button id="btnAnimPlay" type="button" disabled><span id="animPlayLabel">Play Shift</span></button>
+            <button id="btnAnimReplay" type="button" disabled>Replay</button>
+            <span id="animStatusText">Baseline frozen &mdash; adjust any parameter to animate</span>
+          </div>
+          <div class="anim-scrub-wrap">
+            <input id="animScrubber" type="range" min="0" max="100" step="1" value="100" disabled />
+            <span id="animPct" class="mono" style="width:36px; text-align:right;">100%</span>
+          </div>
+        </div>
+        <div id="animDiffBadge" class="mono hidden" style="margin-top:4px; font-size:11px; color:#333;"></div>
+      </div>
+
+      <!-- ==================== 2-ROW CHARTS ==================== -->
+      <section id="viewTwoRows">
+        <div class="figure-box">
+          <div class="fig-header">
+            <div>
+              <h2 id="row1Title">Figure 1a. Production, Saving, Break-Even &amp; Profit Tangent</h2>
+              <div class="fig-sub">Drag horizontally on either panel to adjust k&#x0303;<sub>0</sub>.</div>
+            </div>
+            <div id="row1Legend" class="fig-legend mono"></div>
+          </div>
+          <canvas id="canvasRow1" class="chart-canvas"></canvas>
+
+          <div class="chart-divider"></div>
+
+          <div class="fig-header">
+            <div>
+              <h2 id="row2Title">Figure 1b. Growth Dynamics</h2>
+              <div id="row2Subtitle" class="fig-sub mono"></div>
+            </div>
+            <div id="row2Legend" class="fig-legend mono"></div>
+          </div>
+          <canvas id="canvasRow2" class="chart-canvas"></canvas>
+        </div>
+
+        <div id="howToReadCard" class="note-box hidden">
+          <strong id="howToReadTitle"></strong>
+          <div id="howToReadBody" style="margin-top:3px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== IRF VIEW ==================== -->
+      <section id="viewIRF" class="hidden">
+        <div id="irfSyncBanner" class="anim-bar hidden">
+          <div class="anim-top">
+            <div>
+              <strong>Synced: Frozen Baseline &rarr; Current Parameters</strong><br />
+              <span id="irfSyncDiffText" class="mono" style="font-size:11px;"></span>
+            </div>
+            <button id="btnRevertManual" type="button">Revert to Manual Shock</button>
+          </div>
+        </div>
+
+        <div class="irf-controls">
+          <div>
+            <strong>Impulse Response Function (RK4, dt = 0.05)</strong>
+            <div id="irfPresetGroup" class="irf-presets">
+              <span style="font-size:12px; color:var(--muted);">Presets:</span>
+              <button type="button" data-preset="s_up50" class="irf-preset">+50% s</button>
+              <button type="button" data-preset="g_up1" class="irf-preset">+1 pp g</button>
+              <button type="button" data-preset="n_up1" class="irf-preset">+1 pp n</button>
+              <button type="button" data-preset="k_down20" class="irf-preset">&minus;20% k&#x0303;</button>
+              <button type="button" data-preset="A_up10" class="irf-preset">+10% A</button>
+            </div>
+          </div>
+
+          <div class="irf-grid">
+            <div>
+              <div style="font-weight:bold; margin-bottom:4px;">Initial state (t = 0)</div>
+              <label style="display:block; margin-bottom:3px; cursor:pointer;"><input type="radio" name="irfInit" value="ss" checked /> Steady state (k&#x0303;*)</label>
+              <label style="display:block; cursor:pointer;"><input type="radio" name="irfInit" value="k0" /> Current k&#x0303;<sub>0</sub></label>
+            </div>
+
+            <div id="irfManualTypeWrap">
+              <label for="irfShockType" style="font-weight:bold; display:block; margin-bottom:4px;">Shock type</label>
+              <select id="irfShockType" style="width:100%;">
+                <optgroup label="Permanent Parameter Change">
+                  <option value="s">Savings rate (s)</option>
+                  <option value="g">Tech growth (g)</option>
+                  <option value="n">Population growth (n)</option>
+                  <option value="delta">Depreciation (&delta;)</option>
+                  <option value="alpha">Capital share (&alpha;)</option>
+                </optgroup>
+                <optgroup label="One-Time Level Jump">
+                  <option value="k0">Capital / eff. worker (k&#x0303; &times; m)</option>
+                  <option value="A0">Technology level (A &times; m)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div id="irfManualMagWrap">
+              <div class="param-row">
+                <label for="irfMagInput" id="irfMagLabel" style="font-weight:bold;">New Value (s)</label>
+                <input id="irfMagInput" type="number" step="0.01" value="0.375" style="width:74px; text-align:right;" />
+              </div>
+              <input id="irfMagSlider" type="range" min="0.01" max="0.95" step="0.01" value="0.375" />
+              <div id="irfMagHint" class="mono" style="font-size:11px; color:var(--muted);">Baseline: s = 0.25</div>
+            </div>
+
+            <div>
+              <div class="param-row">
+                <span>Horizon T</span>
+                <span id="irfTVal" class="mono">100</span>
+              </div>
+              <input id="irfT" type="range" min="20" max="200" step="5" value="100" />
+              <div class="param-row" style="margin-top:4px;">
+                <span>Shock time t<sub>shock</sub></span>
+                <span id="irfTShockVal" class="mono" style="color:var(--ml-orange);">10</span>
+              </div>
+              <input id="irfTShock" type="range" min="1" max="60" step="1" value="10" />
+            </div>
+          </div>
+
+          <div class="irf-bar">
+            <div class="btn-row">
+              <button type="button" data-irfmode="dev" class="irf-mode-btn active">% Deviation</button>
+              <button type="button" data-irfmode="level" class="irf-mode-btn">Actual Level</button>
+            </div>
+            <label style="cursor:pointer;"><input id="irfLogScale" type="checkbox" /> Log scale (levels)</label>
+          </div>
+
+          <div class="var-pills">
+            <span style="font-size:12px; color:var(--muted); margin-right:4px;">Variables:</span>
+            <div id="irfVarPills" style="display:flex; flex-wrap:wrap; gap:4px;"></div>
+          </div>
+        </div>
+
+        <div class="figure-box">
+          <div id="irfLevelsWrap">
+            <div class="fig-header">
+              <h3 id="irfLevelsTitle">Level &amp; Factor Price Deviations (%)</h3>
+              <div id="irfLevelsLegend" class="fig-legend mono"></div>
+            </div>
+            <canvas id="canvasIRFLevels" class="chart-canvas"></canvas>
+          </div>
+
+          <div id="irfRatesWrap" class="chart-divider">
+            <div class="fig-header">
+              <h3 id="irfRatesTitle">Growth Rate &amp; Real Interest Rate Deviations (pp)</h3>
+              <div id="irfRatesLegend" class="fig-legend mono"></div>
+            </div>
+            <canvas id="canvasIRFRates" class="chart-canvas"></canvas>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--line); padding:10px; overflow-x:auto;">
+          <div style="font-weight:bold; font-size:13px; margin-bottom:6px;">
+            Impact Summary <span style="font-weight:normal; color:var(--muted); font-size:12px;">(% dev for levels/prices, pp for rates)</span>
+          </div>
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>t<sub>shock</sub></th>
+                <th>t<sub>shock</sub> + 5</th>
+                <th>t<sub>shock</sub> + 20</th>
+                <th>Long-run (T)</th>
+              </tr>
+            </thead>
+            <tbody id="irfSummaryBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Parameter Popover -->
+  <div id="paramPopover" class="popover hidden">
+    <div class="dropdown-head">
+      <span id="popTitle">Edit Parameter</span>
+      <button id="popClose" type="button" style="border:0; padding:0 4px;">&times;</button>
+    </div>
+    <div class="field-row"><label for="popVal">Value</label><input id="popVal" type="number" step="any" /></div>
+    <div class="field-row"><label for="popMax">Slider Max</label><input id="popMax" type="number" step="any" /></div>
+    <button id="popApply" type="button" class="primary" style="width:100%; margin-top:6px;">Apply</button>
+  </div>
+
+  <!-- IRF Hover Tooltip -->
+  <div id="irfTooltip" class="tooltip hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MATLAB DEFAULT "lines" PALETTE
+      // =========================================================================
+      const ML = {
+        blue:   '#0072BD',
+        orange: '#D95319',
+        yellow: '#EDB120',
+        purple: '#7E2F8E',
+        green:  '#77AC30',
+        cyan:   '#4DBEEE',
+        maroon: '#A2142F',
+        black:  '#000000',
+        gray:   '#555555'
+      };
+
+      const DEFAULTS = {
+        tech: 'harrod',
+        alpha: 0.33,
+        s: 0.25,
+        n: 0.020,
+        g: 0.020,
+        delta: 0.050,
+        k0: 1.50,
+        A0: 1.0,
+        L0: 100
+      };
+
+      const PARAM_META = {
+        alpha: { label: 'Capital share (α)', decimals: 2, min: 0.05 },
+        s:     { label: 'Savings rate (s)', decimals: 2, min: 0.01 },
+        n:     { label: 'Pop. growth (n)', decimals: 3, min: 0.000 },
+        g:     { label: 'Tech growth (g)', decimals: 3, min: 0.000 },
+        delta: { label: 'Depreciation (δ)', decimals: 3, min: 0.005 },
+        k0:    { label: 'Initial k̃₀', decimals: 2, min: 0.10 },
+        A0:    { label: 'Initial A₀', decimals: 1, min: 0.2 },
+        L0:    { label: 'Initial L₀', decimals: 0, min: 10 }
+      };
+
+      const state = { ...DEFAULTS };
+      let activeTab = 'eff';
+      let frozenBaseline = null;
+
+      const overlays = {
+        goldenRule: true,
+        tangent: true,
+        vlines: true,
+        pointLabels: true,
+        wageLabel: true,
+        consBar: true,
+        growthLabels: true,
+        ticks: true
+      };
+
+      const DEFAULT_AXES = {
+        eff: { xMax: 12, y1Max: 2.8, y2Max: 0.30 },
+        per: { xMax: 12, y1Max: 2.8, y2Max: 0.30 },
+        lvl: { xMax: 1200, y1Max: 280, y2Max: 0.30 }
+      };
+      let axesLocked = true;
+      const customAxes = {
+        eff: { ...DEFAULT_AXES.eff },
+        per: { ...DEFAULT_AXES.per },
+        lvl: { ...DEFAULT_AXES.lvl }
+      };
+
+      let animT = 1.0;
+      let animPlaying = false;
+      let animRafId = null;
+      let animStartTime = 0;
+      const ANIM_DURATION = 1400;
+
+      let hoverXVal = null;
+      let isDraggingK0 = false;
+
+      // IRF variables mapped to MATLAB colors
+      const IRF_VARS = [
+        { id: 'kTilde', label: 'k̃',   name: 'Capital / eff. worker', color: ML.black,  isRate: false },
+        { id: 'yTilde', label: 'ỹ',   name: 'Output / eff. worker',  color: ML.blue,   isRate: false },
+        { id: 'cTilde', label: 'c̃',   name: 'Cons. / eff. worker',   color: ML.green,  isRate: false },
+        { id: 'k',      label: 'k',   name: 'Capital / worker',      color: ML.gray,   isRate: false },
+        { id: 'y',      label: 'y',   name: 'Output / worker',       color: ML.cyan,   isRate: false },
+        { id: 'c',      label: 'c',   name: 'Cons. / worker',        color: ML.green,  isRate: false },
+        { id: 'K',      label: 'K',   name: 'Total Capital',         color: ML.gray,   isRate: false },
+        { id: 'Y',      label: 'Y',   name: 'Total Output (GDP)',    color: ML.purple, isRate: false },
+        { id: 'w',      label: 'w',   name: 'Wage (per worker)',     color: ML.yellow, isRate: false },
+        { id: 'r',      label: 'r',   name: 'Real interest rate',    color: ML.orange, isRate: true },
+        { id: 'gkT',    label: 'γ_k̃', name: 'Growth of k̃',           color: ML.blue,   isRate: true },
+        { id: 'gyT',    label: 'γ_ỹ', name: 'Growth of ỹ',           color: ML.purple, isRate: true },
+        { id: 'gk',     label: 'γ_k', name: 'Growth of k',           color: ML.green,  isRate: true },
+        { id: 'gy',     label: 'γ_y', name: 'Growth of y',           color: ML.maroon, isRate: true }
+      ];
+
+      const irfState = {
+        initMode: 'ss',
+        shockType: 's',
+        magnitude: 0.375,
+        T: 100,
+        tShock: 10,
+        displayMode: 'dev',
+        logScale: false,
+        manualOverride: false,
+        selectedVars: new Set(['kTilde', 'yTilde', 'cTilde', 'y', 'gkT', 'gyT'])
+      };
+      let lastSim = null;
+
+      const PAD = { left: 58, right: 24, top: 20, bottom: 38 };
+
+      const $ = (id) => document.getElementById(id);
+      const canvasRow1 = $('canvasRow1');
+      const canvasRow2 = $('canvasRow2');
+      const canvasIRFLevels = $('canvasIRFLevels');
+      const canvasIRFRates = $('canvasIRFRates');
+
+      // =========================================================================
+      // 2. MATH HELPERS
+      // =========================================================================
+      function getGeff(p) {
+        if (typeof p.gEffOverride === 'number') return p.gEffOverride;
+        if (p.tech === 'harrod') return p.g;
+        if (p.tech === 'hicks') return p.g / Math.max(1e-6, 1 - p.alpha);
+        return (p.g * p.alpha) / Math.max(1e-6, 1 - p.alpha);
+      }
+
+      function computeMetrics(p) {
+        const gEff = getGeff(p);
+        const breakEven = p.n + gEff + p.delta;
+        const kStar = Math.pow(p.s / Math.max(1e-9, breakEven), 1 / Math.max(1e-6, 1 - p.alpha));
+        const yStar = Math.pow(kStar, p.alpha);
+        const cStar = (1 - p.s) * yStar;
+        const kGR = Math.pow(p.alpha / Math.max(1e-9, breakEven), 1 / Math.max(1e-6, 1 - p.alpha));
+        const y0 = Math.pow(p.k0, p.alpha);
+        const mpk0 = p.alpha * Math.pow(p.k0, p.alpha - 1);
+        const w0 = (1 - p.alpha) * y0;
+        const rNet0 = mpk0 - p.delta;
+        const gk0 = (p.s * y0) / p.k0 - breakEven;
+        const gy0 = p.alpha * gk0;
+        return { gEff, breakEven, kStar, yStar, cStar, kGR, y0, mpk0, w0, rNet0, gk0, gy0 };
+      }
+
+      function hasBaselineDiff() {
+        if (!frozenBaseline) return false;
+        const keys = ['tech', 'alpha', 's', 'n', 'g', 'delta', 'k0', 'A0', 'L0'];
+        return keys.some((k) => {
+          if (k === 'tech') return frozenBaseline[k] !== state[k];
+          return Math.abs(frozenBaseline[k] - state[k]) > 1e-9;
+        });
+      }
+
+      function getDiffList() {
+        if (!frozenBaseline) return [];
+        const diffs = [];
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        if (frozenBaseline.tech !== state.tech) {
+          diffs.push(`tech: ${cap(frozenBaseline.tech)} -> ${cap(state.tech)}`);
+        }
+        ['alpha', 's', 'n', 'g', 'delta', 'k0', 'A0', 'L0'].forEach((k) => {
+          if (Math.abs(frozenBaseline[k] - state[k]) > 1e-9) {
+            const d = PARAM_META[k].decimals;
+            diffs.push(`${k}: ${frozenBaseline[k].toFixed(d)} -> ${state[k].toFixed(d)}`);
+          }
+        });
+        return diffs;
+      }
+
+      function getActiveParams() {
+        if (!frozenBaseline || animT >= 0.9999) return { ...state };
+        if (animT <= 0.0001) return { ...frozenBaseline };
+        const lerp = (a, b) => a + (b - a) * animT;
+        return {
+          tech: animT < 0.5 ? frozenBaseline.tech : state.tech,
+          alpha: lerp(frozenBaseline.alpha, state.alpha),
+          s: lerp(frozenBaseline.s, state.s),
+          n: lerp(frozenBaseline.n, state.n),
+          g: lerp(frozenBaseline.g, state.g),
+          gEffOverride: lerp(getGeff(frozenBaseline), getGeff(state)),
+          delta: lerp(frozenBaseline.delta, state.delta),
+          k0: lerp(frozenBaseline.k0, state.k0),
+          A0: lerp(frozenBaseline.A0, state.A0),
+          L0: lerp(frozenBaseline.L0, state.L0)
+        };
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function getScaleFactor(tab, p) {
+        if (tab === 'per') return p.A0;
+        if (tab === 'lvl') return p.A0 * p.L0;
+        return 1;
+      }
+
+      function getViewRanges(tab, p) {
+        if (axesLocked) return { ...customAxes[tab] };
+        const m = computeMetrics(p);
+        const scale = getScaleFactor(tab, p);
+        const maxRef = Math.max(m.kStar, p.k0, overlays.goldenRule ? m.kGR : 0, 4);
+        const xMax = Math.ceil(maxRef * 1.45 * scale / (scale >= 50 ? 100 : 1)) * (scale >= 50 ? 100 : 1);
+        const y1Max = scale * Math.pow(xMax / scale, p.alpha) * 1.25;
+        const baseRate = tab === 'eff' ? m.breakEven : tab === 'per' ? p.n + p.delta : p.delta;
+        const y2Max = Math.max(0.25, baseRate * 3.0);
+        return { xMax, y1Max, y2Max };
+      }
+
+      // =========================================================================
+      // 3. CANVAS PRIMITIVES (MATLAB BOX AXES STYLE)
+      // =========================================================================
+      function prepareCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(200, Math.round(rect.width));
+        const h = Math.max(150, Math.round(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h, pw: w - PAD.left - PAD.right, ph: h - PAD.top - PAD.bottom };
+      }
+
+      function drawAxesFrame(ctx, w, h, pw, ph, xMin, xMax, yMin, yMax, xLabel, yLabel, yFmt, xFmt, showTicks) {
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+
+        const xToPx = (x) => PAD.left + ((x - xMin) / (xMax - xMin)) * pw;
+        const yToPx = (y) => PAD.top + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+        // Subtle grid
+        ctx.strokeStyle = '#e6e6e6';
+        ctx.lineWidth = 0.8;
+        const xSteps = 6;
+        const ySteps = 5;
+        for (let i = 0; i <= xSteps; i++) {
+          const val = xMin + (xMax - xMin) * (i / xSteps);
+          const px = xToPx(val);
+          ctx.beginPath();
+          ctx.moveTo(px, PAD.top);
+          ctx.lineTo(px, PAD.top + ph);
+          ctx.stroke();
+          if (showTicks) {
+            ctx.fillStyle = '#000000';
+            ctx.font = '11px "Times New Roman", Times, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(xFmt(val), px, PAD.top + ph + 6);
+            // Inward tick mark
+            ctx.strokeStyle = '#000000';
+            ctx.beginPath();
+            ctx.moveTo(px, PAD.top + ph);
+            ctx.lineTo(px, PAD.top + ph - 4);
+            ctx.stroke();
+            ctx.strokeStyle = '#e6e6e6';
+          }
+        }
+        for (let j = 0; j <= ySteps; j++) {
+          const val = yMin + (yMax - yMin) * (j / ySteps);
+          const py = yToPx(val);
+          ctx.beginPath();
+          ctx.moveTo(PAD.left, py);
+          ctx.lineTo(PAD.left + pw, py);
+          ctx.stroke();
+          if (showTicks) {
+            ctx.fillStyle = '#000000';
+            ctx.font = '11px "Times New Roman", Times, serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(yFmt(val), PAD.left - 7, py);
+            ctx.strokeStyle = '#000000';
+            ctx.beginPath();
+            ctx.moveTo(PAD.left, py);
+            ctx.lineTo(PAD.left + 4, py);
+            ctx.stroke();
+            ctx.strokeStyle = '#e6e6e6';
+          }
+        }
+
+        // MATLAB-style full box border
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(PAD.left, PAD.top, pw, ph);
+
+        // Axis labels
+        ctx.fillStyle = '#000000';
+        ctx.font = '12px "Times New Roman", Times, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(xLabel, PAD.left + pw / 2, h - 4);
+
+        ctx.save();
+        ctx.translate(15, PAD.top + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+        return { xToPx, yToPx };
+      }
+
+      function drawPlainLabel(ctx, text, x, y, color) {
+        ctx.save();
+        ctx.font = '11px "Times New Roman", Times, serif';
+        const tw = ctx.measureText(text).width;
+        const padX = 3;
+        const h = 14;
+        const rx = Math.max(PAD.left + 2, Math.min(x, PAD.left + ctx.canvas.clientWidth));
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillRect(rx - padX, y - h / 2, tw + padX * 2, h);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, rx, y);
+        ctx.restore();
+      }
+
+      function drawVerticalRef(ctx, px, ph, color, label, yOffset = 11, alignLeft = false) {
+        ctx.save();
+        if (overlays.vlines) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, PAD.top);
+          ctx.lineTo(px, PAD.top + ph);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (label && overlays.pointLabels) {
+          ctx.font = '11px "Times New Roman", Times, serif';
+          const tw = ctx.measureText(label).width;
+          const bx = alignLeft ? px - tw - 6 : px + 5;
+          drawPlainLabel(ctx, label, bx, PAD.top + yOffset, color);
+        }
+        ctx.restore();
+      }
+
+      function drawDoubleArrow(ctx, x, y1, y2, color) {
+        if (Math.abs(y2 - y1) < 6) return;
+        const top = Math.min(y1, y2);
+        const bot = Math.max(y1, y2);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bot);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x - 3, top + 5);
+        ctx.lineTo(x + 3, top + 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x, bot);
+        ctx.lineTo(x - 3, bot - 5);
+        ctx.lineTo(x + 3, bot - 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 4. DRAW 2-ROW SOLOW-SWAN CHARTS (MATLAB COLORS)
+      // =========================================================================
+      function drawTwoRowCharts(ctx1, w1, h1, ctx2, w2, h2, tab, p) {
+        const pw1 = w1 - PAD.left - PAD.right;
+        const ph1 = h1 - PAD.top - PAD.bottom;
+        const pw2 = w2 - PAD.left - PAD.right;
+        const ph2 = h2 - PAD.top - PAD.bottom;
+
+        const m = computeMetrics(p);
+        const scale = getScaleFactor(tab, p);
+        const { xMax, y1Max, y2Max } = getViewRanges(tab, p);
+        const xFmt = (v) => (xMax >= 200 ? v.toFixed(0) : v.toFixed(1));
+        const y1Fmt = (v) => (y1Max >= 50 ? v.toFixed(0) : v.toFixed(1));
+        const y2Fmt = (v) => `${(v * 100).toFixed(0)}%`;
+
+        const symK = tab === 'eff' ? 'k̃' : tab === 'per' ? 'k' : 'K';
+        const symY = tab === 'eff' ? 'ỹ' : tab === 'per' ? 'y' : 'Y';
+        const symW = tab === 'eff' ? 'w̃' : 'w';
+        const symC = tab === 'eff' ? 'c̃*' : tab === 'per' ? 'c*' : 'C*';
+        const xLabel = tab === 'eff' ? 'k̃ (capital per effective worker)' : tab === 'per' ? 'k (capital per worker)' : 'K (total capital)';
+        const y1Label = tab === 'eff' ? 'ỹ, s f(k̃)' : tab === 'per' ? 'y, s y(k)' : 'Y, s Y(K)';
+        const baseRate = tab === 'eff' ? m.breakEven : tab === 'per' ? p.n + p.delta : p.delta;
+        const outShiftTerm = tab === 'eff' ? m.breakEven : tab === 'per' ? p.n + p.delta + m.gEff : p.delta + p.n + m.gEff;
+
+        const prodFn = (x) => scale * Math.pow(Math.max(0, x / scale), p.alpha);
+        const savFn = (x) => p.s * prodFn(x);
+        const beFn = (x) => baseRate * x;
+        const skFn = (x) => (x > 1e-6 ? savFn(x) / x : 999);
+        const outGrowthCurveFn = (x) => p.alpha * skFn(x) + (1 - p.alpha) * outShiftTerm;
+
+        const { xToPx: x1, yToPx: y1 } = drawAxesFrame(ctx1, w1, h1, pw1, ph1, 0, xMax, 0, y1Max, xLabel, y1Label, y1Fmt, xFmt, overlays.ticks);
+        const { xToPx: x2, yToPx: y2 } = drawAxesFrame(ctx2, w2, h2, pw2, ph2, 0, xMax, 0, y2Max, xLabel, 'Rate (%)', y2Fmt, xFmt, overlays.ticks);
+
+        const clipPlot = (ctx, pw, ph) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(PAD.left, PAD.top, pw, ph);
+          ctx.clip();
+        };
+
+        // Ghost frozen baseline curves
+        if (frozenBaseline && hasBaselineDiff()) {
+          const fm = computeMetrics(frozenBaseline);
+          const fScale = getScaleFactor(tab, frozenBaseline);
+          const fBaseRate = tab === 'eff' ? fm.breakEven : tab === 'per' ? frozenBaseline.n + frozenBaseline.delta : frozenBaseline.delta;
+          const fOutShift = tab === 'eff' ? fm.breakEven : tab === 'per' ? frozenBaseline.n + frozenBaseline.delta + fm.gEff : frozenBaseline.delta + frozenBaseline.n + fm.gEff;
+          const fProd = (x) => fScale * Math.pow(Math.max(0, x / fScale), frozenBaseline.alpha);
+          const fSav = (x) => frozenBaseline.s * fProd(x);
+          const fSk = (x) => (x > 1e-6 ? fSav(x) / x : 999);
+          const fOutC = (x) => frozenBaseline.alpha * fSk(x) + (1 - frozenBaseline.alpha) * fOutShift;
+
+          clipPlot(ctx1, pw1, ph1);
+          ctx1.setLineDash([4, 4]);
+          ctx1.lineWidth = 1.2;
+          const drawGhost1 = (fn, col) => {
+            ctx1.strokeStyle = col;
+            ctx1.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const xv = (xMax * i) / 180;
+              const px = x1(xv), py = y1(fn(xv));
+              if (i === 0) ctx1.moveTo(px, py); else ctx1.lineTo(px, py);
+            }
+            ctx1.stroke();
+          };
+          drawGhost1(fProd, 'rgba(0,0,0,0.28)');
+          drawGhost1(fSav, 'rgba(0,114,189,0.32)');
+          drawGhost1((x) => fBaseRate * x, 'rgba(217,83,25,0.32)');
+          ctx1.restore();
+
+          clipPlot(ctx2, pw2, ph2);
+          ctx2.setLineDash([4, 4]);
+          ctx2.lineWidth = 1.2;
+          const drawGhost2 = (fn, col) => {
+            ctx2.strokeStyle = col;
+            ctx2.beginPath();
+            for (let i = 1; i <= 180; i++) {
+              const xv = (xMax * i) / 180;
+              const px = x2(xv), py = y2(Math.min(y2Max * 1.5, fn(xv)));
+              if (i === 1) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+            }
+            ctx2.stroke();
+          };
+          drawGhost2(fSk, 'rgba(0,114,189,0.32)');
+          drawGhost2(fOutC, 'rgba(126,47,142,0.30)');
+          drawGhost2(() => fBaseRate, 'rgba(217,83,25,0.32)');
+          ctx2.restore();
+        }
+
+        // ---- ROW 1 ----
+        const xK0 = p.k0 * scale;
+        const xKstar = m.kStar * scale;
+        const xKGR = m.kGR * scale;
+
+        clipPlot(ctx1, pw1, ph1);
+
+        if (overlays.consBar && xKstar <= xMax) {
+          const pyYstar = y1(prodFn(xKstar));
+          const pySstar = y1(savFn(xKstar));
+          ctx1.fillStyle = 'rgba(0, 114, 189, 0.14)';
+          ctx1.fillRect(x1(xKstar) - 4, pyYstar, 8, pySstar - pyYstar);
+        }
+
+        // Production f(k): MATLAB blue? Keep black for primary curve, blue for saving, orange for break-even
+        ctx1.strokeStyle = ML.black;
+        ctx1.lineWidth = 1.9;
+        ctx1.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const xv = (xMax * i) / 240;
+          const px = x1(xv), py = y1(prodFn(xv));
+          if (i === 0) ctx1.moveTo(px, py); else ctx1.lineTo(px, py);
+        }
+        ctx1.stroke();
+
+        // Saving s*f(k): MATLAB Blue
+        ctx1.strokeStyle = ML.blue;
+        ctx1.lineWidth = 1.9;
+        ctx1.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const xv = (xMax * i) / 240;
+          const px = x1(xv), py = y1(savFn(xv));
+          if (i === 0) ctx1.moveTo(px, py); else ctx1.lineTo(px, py);
+        }
+        ctx1.stroke();
+
+        // Break-even: MATLAB Orange
+        ctx1.strokeStyle = ML.orange;
+        ctx1.lineWidth = 1.8;
+        ctx1.beginPath();
+        ctx1.moveTo(x1(0), y1(0));
+        ctx1.lineTo(x1(xMax), y1(beFn(xMax)));
+        ctx1.stroke();
+
+        // Profit tangent: MATLAB Yellow/Gold
+        if (overlays.tangent && xK0 <= xMax) {
+          const y0 = prodFn(xK0);
+          const slope = p.alpha * Math.pow(Math.max(1e-6, p.k0), p.alpha - 1);
+          const wIntercept = y0 - slope * xK0;
+          ctx1.strokeStyle = ML.yellow;
+          ctx1.lineWidth = 1.7;
+          ctx1.setLineDash([5, 4]);
+          ctx1.beginPath();
+          ctx1.moveTo(x1(0), y1(wIntercept));
+          ctx1.lineTo(x1(xMax), y1(wIntercept + slope * xMax));
+          ctx1.stroke();
+          ctx1.setLineDash([]);
+          ctx1.fillStyle = ML.yellow;
+          ctx1.beginPath();
+          ctx1.arc(x1(0), y1(wIntercept), 3.5, 0, Math.PI * 2);
+          ctx1.fill();
+        }
+        ctx1.restore();
+
+        if (xK0 <= xMax) drawVerticalRef(ctx1, x1(xK0), ph1, ML.orange, `${symK}₀=${xFmt(xK0)}`, 12, x1(xK0) > w1 - 120);
+        if (xKstar <= xMax) drawVerticalRef(ctx1, x1(xKstar), ph1, ML.blue, `${symK}*=${xFmt(xKstar)}`, 12, x1(xKstar) > w1 - 120);
+        if (overlays.goldenRule && xKGR <= xMax) drawVerticalRef(ctx1, x1(xKGR), ph1, ML.purple, `${symK}_GR=${xFmt(xKGR)}`, 28, x1(xKGR) > w1 - 120);
+
+        if (overlays.tangent && overlays.wageLabel && xK0 <= xMax) {
+          const y0 = prodFn(xK0);
+          const slope = p.alpha * Math.pow(Math.max(1e-6, p.k0), p.alpha - 1);
+          const wInt = y0 - slope * xK0;
+          const pyW = y1(wInt);
+          if (pyW > PAD.top + 8 && pyW < PAD.top + ph1 - 8) {
+            drawPlainLabel(ctx1, `${symW}=${y1Fmt(wInt)}`, PAD.left + 8, pyW, '#9c6e00');
+          }
+        }
+
+        if (overlays.consBar && overlays.pointLabels && xKstar <= xMax) {
+          const midY = (y1(prodFn(xKstar)) + y1(savFn(xKstar))) / 2;
+          const cVal = prodFn(xKstar) - savFn(xKstar);
+          drawPlainLabel(ctx1, `${symC}=${y1Fmt(cVal)}`, x1(xKstar) + 8, midY, ML.blue);
+        }
+
+        if (xKstar <= xMax) {
+          const pyS = y1(savFn(xKstar));
+          if (pyS >= PAD.top && pyS <= PAD.top + ph1) {
+            ctx1.fillStyle = ML.blue;
+            ctx1.beginPath();
+            ctx1.arc(x1(xKstar), pyS, 4.5, 0, Math.PI * 2);
+            ctx1.fill();
+            ctx1.strokeStyle = '#ffffff';
+            ctx1.lineWidth = 1.2;
+            ctx1.stroke();
+          }
+        }
+        if (xK0 <= xMax) {
+          ctx1.fillStyle = ML.orange;
+          ctx1.beginPath();
+          ctx1.arc(x1(xK0), y1(prodFn(xK0)), 5.5, 0, Math.PI * 2);
+          ctx1.fill();
+          ctx1.strokeStyle = '#ffffff';
+          ctx1.lineWidth = 1.5;
+          ctx1.stroke();
+        }
+
+        // ---- ROW 2 ----
+        clipPlot(ctx2, pw2, ph2);
+
+        const N = 220;
+        ctx2.fillStyle = 'rgba(119, 172, 48, 0.14)'; // MATLAB green tint
+        const ptsPos = [];
+        for (let i = 1; i <= N; i++) {
+          const xv = (xMax * i) / N;
+          const sv = skFn(xv);
+          if (sv >= baseRate) ptsPos.push({ x: x2(xv), y: y2(Math.min(sv, y2Max * 1.15)) });
+        }
+        if (ptsPos.length > 1) {
+          ctx2.beginPath();
+          ctx2.moveTo(ptsPos[0].x, y2(baseRate));
+          ptsPos.forEach((pt) => ctx2.lineTo(pt.x, pt.y));
+          ctx2.lineTo(ptsPos[ptsPos.length - 1].x, y2(baseRate));
+          ctx2.closePath();
+          ctx2.fill();
+        }
+
+        ctx2.fillStyle = 'rgba(162, 20, 47, 0.10)'; // MATLAB maroon tint
+        const ptsNeg = [];
+        for (let i = 1; i <= N; i++) {
+          const xv = (xMax * i) / N;
+          const sv = skFn(xv);
+          if (sv < baseRate) ptsNeg.push({ x: x2(xv), y: y2(Math.max(sv, 0)) });
+        }
+        if (ptsNeg.length > 1) {
+          ctx2.beginPath();
+          ctx2.moveTo(ptsNeg[0].x, y2(baseRate));
+          ptsNeg.forEach((pt) => ctx2.lineTo(pt.x, pt.y));
+          ctx2.lineTo(ptsNeg[ptsNeg.length - 1].x, y2(baseRate));
+          ctx2.closePath();
+          ctx2.fill();
+        }
+
+        // s*f(k)/k: MATLAB Blue
+        ctx2.strokeStyle = ML.blue;
+        ctx2.lineWidth = 1.9;
+        ctx2.beginPath();
+        for (let i = 1; i <= N; i++) {
+          const xv = (xMax * i) / N;
+          const px = x2(xv), py = y2(Math.min(skFn(xv), y2Max * 1.25));
+          if (i === 1) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+
+        // Output growth curve: MATLAB Purple dashed
+        ctx2.strokeStyle = ML.purple;
+        ctx2.lineWidth = 1.8;
+        ctx2.setLineDash([5, 4]);
+        ctx2.beginPath();
+        for (let i = 1; i <= N; i++) {
+          const xv = (xMax * i) / N;
+          const px = x2(xv), py = y2(Math.min(outGrowthCurveFn(xv), y2Max * 1.25));
+          if (i === 1) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        // Flat break-even: MATLAB Orange
+        ctx2.strokeStyle = ML.orange;
+        ctx2.lineWidth = 1.8;
+        ctx2.beginPath();
+        ctx2.moveTo(x2(0), y2(baseRate));
+        ctx2.lineTo(x2(xMax), y2(baseRate));
+        ctx2.stroke();
+        ctx2.restore();
+
+        if (xK0 <= xMax) drawVerticalRef(ctx2, x2(xK0), ph2, ML.orange, `${symK}₀=${xFmt(xK0)}`, 12, x2(xK0) > w2 - 120);
+        if (xKstar <= xMax) drawVerticalRef(ctx2, x2(xKstar), ph2, ML.blue, `${symK}*=${xFmt(xKstar)}`, 12, x2(xKstar) > w2 - 120);
+
+        if (xKstar <= xMax) {
+          ctx2.fillStyle = ML.blue;
+          ctx2.beginPath();
+          ctx2.arc(x2(xKstar), y2(baseRate), 4.5, 0, Math.PI * 2);
+          ctx2.fill();
+          ctx2.strokeStyle = '#ffffff';
+          ctx2.lineWidth = 1.2;
+          ctx2.stroke();
+        }
+
+        const sk0 = skFn(xK0);
+        const out0 = outGrowthCurveFn(xK0);
+        const gK0 = sk0 - baseRate;
+        const gY0 = out0 - baseRate;
+        if (xK0 <= xMax) {
+          const px0 = x2(xK0);
+          const pyBase = y2(baseRate);
+          const pySk0 = y2(Math.min(Math.max(sk0, 0), y2Max));
+          const pyOut0 = y2(Math.min(Math.max(out0, 0), y2Max));
+
+          if (overlays.growthLabels) {
+            drawDoubleArrow(ctx2, px0, pyBase, pySk0, ML.blue);
+            drawDoubleArrow(ctx2, px0 + 9, pyBase, pyOut0, ML.purple);
+            const fmtSign = (v) => `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%`;
+            const lblX = px0 > w2 - 155 ? px0 - 105 : px0 + 16;
+            drawPlainLabel(ctx2, `γ_${symK} = ${fmtSign(gK0)}`, lblX, (pyBase + pySk0) / 2 - 8, ML.blue);
+            drawPlainLabel(ctx2, `γ_${symY} = ${fmtSign(gY0)}`, lblX, (pyBase + pyOut0) / 2 + 11, ML.purple);
+          }
+
+          ctx2.fillStyle = ML.orange;
+          ctx2.beginPath();
+          ctx2.arc(px0, pySk0, 5.5, 0, Math.PI * 2);
+          ctx2.fill();
+          ctx2.strokeStyle = '#ffffff';
+          ctx2.lineWidth = 1.5;
+          ctx2.stroke();
+        }
+
+        // Hover crosshair
+        if (hoverXVal !== null && hoverXVal >= 0 && hoverXVal <= xMax) {
+          const hx1 = x1(hoverXVal), hx2 = x2(hoverXVal);
+          [[ctx1, hx1, ph1], [ctx2, hx2, ph2]].forEach(([c, hx, ph]) => {
+            c.save();
+            c.strokeStyle = '#666666';
+            c.lineWidth = 0.8;
+            c.setLineDash([2, 2]);
+            c.beginPath();
+            c.moveTo(hx, PAD.top);
+            c.lineTo(hx, PAD.top + ph);
+            c.stroke();
+            c.restore();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 5. IRF RK4 SIMULATOR
+      // =========================================================================
+      function simulateIRF() {
+        const dt = 0.05;
+        const T = irfState.T;
+        const tShock = Math.min(irfState.tShock, T - 5);
+        const steps = Math.round(T / dt);
+
+        const isAutoSync = hasBaselineDiff() && !irfState.manualOverride;
+        const baseP = isAutoSync ? { ...frozenBaseline } : { ...state };
+        const baseM = computeMetrics(baseP);
+        const kStart = irfState.initMode === 'ss' ? baseM.kStar : baseP.k0;
+
+        const runPath = (isShock) => {
+          let kT = kStart;
+          let A = baseP.A0;
+          let L = baseP.L0;
+          let applied = false;
+          let p = { ...baseP };
+
+          const out = { t: [], kTilde: [], yTilde: [], cTilde: [], k: [], y: [], c: [], K: [], Y: [], w: [], r: [], gkT: [], gyT: [], gk: [], gy: [] };
+
+          for (let i = 0; i <= steps; i++) {
+            const t = i * dt;
+            if (isShock && !applied && t >= tShock - 1e-9) {
+              applied = true;
+              if (isAutoSync) {
+                p = { ...state };
+              } else {
+                const st = irfState.shockType;
+                const mag = irfState.magnitude;
+                if (st === 'k0') kT *= mag;
+                else if (st === 'A0') { A *= mag; kT /= Math.max(1e-6, mag); }
+                else p[st] = mag;
+              }
+            }
+
+            const gEff = getGeff(p);
+            const be = p.n + gEff + p.delta;
+            const yT = Math.pow(Math.max(1e-9, kT), p.alpha);
+            const cT = (1 - p.s) * yT;
+            const kVal = A * kT;
+            const yVal = A * yT;
+            const cVal = A * cT;
+            const KVal = L * kVal;
+            const YVal = L * yVal;
+            const mpk = p.alpha * Math.pow(Math.max(1e-9, kT), p.alpha - 1);
+            const wVal = (1 - p.alpha) * yVal;
+            const rVal = mpk - p.delta;
+            const gkT = (p.s * yT) / Math.max(1e-9, kT) - be;
+            const gyT = p.alpha * gkT;
+            const gk = gkT + gEff;
+            const gy = gyT + gEff;
+
+            if (i % 5 === 0 || (isShock && Math.abs(t - tShock) < dt / 2)) {
+              out.t.push(t);
+              out.kTilde.push(kT);
+              out.yTilde.push(yT);
+              out.cTilde.push(cT);
+              out.k.push(kVal);
+              out.y.push(yVal);
+              out.c.push(cVal);
+              out.K.push(KVal);
+              out.Y.push(YVal);
+              out.w.push(wVal);
+              out.r.push(rVal * 100);
+              out.gkT.push(gkT * 100);
+              out.gyT.push(gyT * 100);
+              out.gk.push(gk * 100);
+              out.gy.push(gy * 100);
+            }
+
+            const dk = (kv) => p.s * Math.pow(Math.max(1e-9, kv), p.alpha) - be * kv;
+            const k1 = dk(kT);
+            const k2 = dk(kT + 0.5 * dt * k1);
+            const k3 = dk(kT + 0.5 * dt * k2);
+            const k4 = dk(kT + dt * k3);
+            kT = Math.max(1e-6, kT + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+            A *= Math.exp(gEff * dt);
+            L *= Math.exp(p.n * dt);
+          }
+          return out;
+        };
+
+        return { T, tShock, isAutoSync, baseP, base: runPath(false), shock: runPath(true) };
+      }
+
+      function drawIRFPanel(canvas, sim, vars, isRatePanel) {
+        const { ctx, w, h, pw, ph } = prepareCanvas(canvas);
+        const devMode = irfState.displayMode === 'dev';
+        const useLog = !devMode && !isRatePanel && irfState.logScale;
+
+        const getSeries = (v) => {
+          const bArr = sim.base[v.id];
+          const sArr = sim.shock[v.id];
+          if (devMode) {
+            return {
+              s: sArr.map((sv, i) => (v.isRate ? sv - bArr[i] : ((sv / Math.max(1e-9, bArr[i])) - 1) * 100)),
+              b: bArr.map(() => 0)
+            };
+          }
+          if (useLog) {
+            return {
+              s: sArr.map((sv) => Math.log(Math.max(1e-9, sv))),
+              b: bArr.map((bv) => Math.log(Math.max(1e-9, bv)))
+            };
+          }
+          return { s: sArr, b: bArr };
+        };
+
+        let yMin = Infinity, yMax = -Infinity;
+        vars.forEach((v) => {
+          const ser = getSeries(v);
+          ser.s.forEach((val) => { if (Number.isFinite(val)) { yMin = Math.min(yMin, val); yMax = Math.max(yMax, val); } });
+          ser.b.forEach((val) => { if (Number.isFinite(val)) { yMin = Math.min(yMin, val); yMax = Math.max(yMax, val); } });
+        });
+        if (!Number.isFinite(yMin) || !Number.isFinite(yMax)) { yMin = -1; yMax = 1; }
+        const span = Math.max(0.5, yMax - yMin);
+        yMin -= span * 0.14;
+        yMax += span * 0.14;
+
+        const yFmt = (val) => (devMode || isRatePanel ? val.toFixed(1) : useLog ? val.toFixed(2) : val >= 100 ? val.toFixed(0) : val.toFixed(2));
+        const yLabel = devMode ? (isRatePanel ? 'pp deviation' : '% deviation') : (isRatePanel ? 'Rate (%)' : useLog ? 'ln(Value)' : 'Level');
+
+        const { xToPx, yToPx } = drawAxesFrame(ctx, w, h, pw, ph, 0, sim.T, yMin, yMax, 'Time (t)', yLabel, yFmt, (v) => v.toFixed(0), overlays.ticks);
+
+        if (devMode && yMin < 0 && yMax > 0) {
+          ctx.save();
+          ctx.strokeStyle = '#999999';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(PAD.left, yToPx(0));
+          ctx.lineTo(PAD.left + pw, yToPx(0));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (overlays.vlines) {
+          ctx.save();
+          ctx.strokeStyle = ML.maroon;
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xToPx(sim.tShock), PAD.top);
+          ctx.lineTo(xToPx(sim.tShock), PAD.top + ph);
+          ctx.stroke();
+          ctx.restore();
+          if (overlays.pointLabels) {
+            drawPlainLabel(ctx, `t_shock=${sim.tShock}`, xToPx(sim.tShock) + 5, PAD.top + 11, ML.maroon);
+          }
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.left, PAD.top, pw, ph);
+        ctx.clip();
+        vars.forEach((v) => {
+          const ser = getSeries(v);
+          if (!devMode) {
+            ctx.strokeStyle = v.color;
+            ctx.globalAlpha = 0.38;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            sim.base.t.forEach((tv, i) => {
+              const px = xToPx(tv), py = yToPx(ser.b[i]);
+              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+          }
+          ctx.strokeStyle = v.color;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          sim.shock.t.forEach((tv, i) => {
+            const px = xToPx(tv), py = yToPx(ser.s[i]);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function renderIRF() {
+        const sim = simulateIRF();
+        lastSim = sim;
+
+        $('irfSyncBanner').classList.toggle('hidden', !sim.isAutoSync);
+        $('irfManualTypeWrap').style.opacity = sim.isAutoSync ? '0.45' : '1';
+        $('irfManualMagWrap').style.opacity = sim.isAutoSync ? '0.45' : '1';
+        $('irfPresetGroup').style.opacity = sim.isAutoSync ? '0.45' : '1';
+        if (sim.isAutoSync) $('irfSyncDiffText').textContent = getDiffList().join('  |  ');
+
+        const selected = IRF_VARS.filter((v) => irfState.selectedVars.has(v.id));
+        const lvlVars = selected.filter((v) => !v.isRate);
+        const rateVars = selected.filter((v) => v.isRate);
+
+        $('irfLevelsWrap').classList.toggle('hidden', lvlVars.length === 0);
+        $('irfRatesWrap').classList.toggle('hidden', rateVars.length === 0);
+
+        const devMode = irfState.displayMode === 'dev';
+        $('irfLevelsTitle').textContent = devMode ? 'Level & Factor Price Deviations from Baseline (%)' : 'Level & Factor Price Paths (solid: shock, dashed: baseline)';
+        $('irfRatesTitle').textContent = devMode ? 'Growth Rate & Real Interest Rate Deviations (pp)' : 'Growth Rates & Real Interest Rate (%)';
+
+        const makeLegend = (arr) => arr.map((v) => `<span style="color:${v.color};"><b>&mdash;</b> ${v.label}</span>`).join('');
+        if (lvlVars.length > 0) {
+          $('irfLevelsLegend').innerHTML = makeLegend(lvlVars);
+          drawIRFPanel(canvasIRFLevels, sim, lvlVars, false);
+        }
+        if (rateVars.length > 0) {
+          $('irfRatesLegend').innerHTML = makeLegend(rateVars);
+          drawIRFPanel(canvasIRFRates, sim, rateVars, true);
+        }
+
+        const findIdx = (targetT) => {
+          let best = 0, minD = Infinity;
+          sim.shock.t.forEach((tv, i) => {
+            const d = Math.abs(tv - targetT);
+            if (d < minD) { minD = d; best = i; }
+          });
+          return best;
+        };
+        const iShock = findIdx(sim.tShock + 0.01);
+        const i5 = findIdx(Math.min(sim.T, sim.tShock + 5));
+        const i20 = findIdx(Math.min(sim.T, sim.tShock + 20));
+        const iEnd = sim.shock.t.length - 1;
+
+        const fmtDiff = (v, idx) => {
+          const bv = sim.base[v.id][idx];
+          const sv = sim.shock[v.id][idx];
+          const diff = v.isRate ? (sv - bv) : ((sv / Math.max(1e-9, bv)) - 1) * 100;
+          const unit = v.isRate ? ' pp' : '%';
+          const col = diff > 0.005 ? ML.green : diff < -0.005 ? ML.maroon : '#555';
+          return `<span style="color:${col};">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}${unit}</span>`;
+        };
+
+        $('irfSummaryBody').innerHTML = selected.map((v) => `
+          <tr>
+            <td><span style="color:${v.color}; font-weight:bold;">&mdash;</span> ${v.label} <span style="color:#666; font-size:11px;">(${v.name})</span></td>
+            <td>${fmtDiff(v, iShock)}</td>
+            <td>${fmtDiff(v, i5)}</td>
+            <td>${fmtDiff(v, i20)}</td>
+            <td>${fmtDiff(v, iEnd)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // =========================================================================
+      // 6. MASTER RENDER & UI SYNC
+      // =========================================================================
+      function updateKPIs(p) {
+        const m = computeMetrics(p);
+        $('kpi-kstar').textContent = m.kStar.toFixed(2);
+        $('kpi-breakeven').innerHTML = `n+g<sub>eff</sub>+&delta; = ${m.breakEven.toFixed(3)}`;
+        $('kpi-ystar').textContent = m.yStar.toFixed(2);
+        $('kpi-cstar').textContent = m.cStar.toFixed(2);
+        $('kpi-wage').textContent = m.w0.toFixed(3);
+        $('kpi-rental').textContent = m.mpk0.toFixed(3);
+        $('kpi-netr').textContent = `net r = ${(m.rNet0 * 100).toFixed(2)}%`;
+        $('kpi-gk').textContent = `${m.gk0 >= 0 ? '+' : ''}${(m.gk0 * 100).toFixed(2)}%`;
+        $('kpi-gk').style.color = m.gk0 > 0.0005 ? ML.green : m.gk0 < -0.0005 ? ML.maroon : '#000';
+        $('kpi-gk-sub').textContent = m.gk0 > 0.0005 ? 'deepening → k̃*' : m.gk0 < -0.0005 ? 'shrinking → k̃*' : 'at steady state';
+        $('kpi-kgr').textContent = m.kGR.toFixed(2);
+        $('kpi-sgr').innerHTML = `s<sub>GR</sub> = &alpha; = ${p.alpha.toFixed(2)}`;
+      }
+
+      function syncSidebarUI() {
+        const gEff = getGeff(state);
+        $('techBadge').textContent = `g_eff = ${gEff.toFixed(3)}`;
+        $('techFormula').innerHTML = state.tech === 'harrod'
+          ? 'Y = K<sup>&alpha;</sup>(AL)<sup>1-&alpha;</sup> &middot; labor-augmenting'
+          : state.tech === 'hicks'
+            ? 'Y = AK<sup>&alpha;</sup>L<sup>1-&alpha;</sup> &middot; Hicks-neutral'
+            : 'Y = (AK)<sup>&alpha;</sup>L<sup>1-&alpha;</sup> &middot; capital-augmenting';
+
+        document.querySelectorAll('.tech-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tech === state.tech);
+        });
+
+        Object.keys(PARAM_META).forEach((k) => {
+          const sl = $(`slider-${k}`);
+          if (sl) sl.value = String(state[k]);
+          const btn = document.querySelector(`.val-btn[data-param="${k}"]`);
+          if (btn) btn.textContent = state[k].toFixed(PARAM_META[k].decimals);
+        });
+
+        const hasB = !!frozenBaseline;
+        $('btnClearBaseline').disabled = !hasB;
+        $('baselineStatus').classList.toggle('hidden', !hasB);
+        if (hasB) {
+          $('baselineStatus').textContent = `Frozen: ${frozenBaseline.tech} | α=${frozenBaseline.alpha.toFixed(2)} s=${frozenBaseline.s.toFixed(2)} n=${frozenBaseline.n.toFixed(3)} g=${frozenBaseline.g.toFixed(3)} δ=${frozenBaseline.delta.toFixed(3)}`;
+        }
+        const hasDiff = hasBaselineDiff();
+        $('animBar').classList.toggle('hidden', !(hasB && activeTab !== 'irf'));
+        if (hasB && activeTab !== 'irf') {
+          $('btnAnimPlay').disabled = !hasDiff;
+          $('btnAnimReplay').disabled = !hasDiff;
+          $('animScrubber').disabled = !hasDiff;
+          const pct = Math.round(animT * 100);
+          if (!animPlaying) {
+            $('animScrubber').value = String(pct);
+            $('animPct').textContent = `${pct}%`;
+          }
+          if (hasDiff) {
+            $('animStatusText').textContent = 'Animate Frozen Baseline -> Current';
+            $('animDiffBadge').classList.remove('hidden');
+            $('animDiffBadge').textContent = getDiffList().join('  |  ');
+          } else {
+            $('animStatusText').textContent = 'Baseline frozen — adjust any parameter to animate';
+            $('animDiffBadge').classList.add('hidden');
+          }
+        }
+      }
+
+      function syncAxisUI() {
+        $('axisBtnText').textContent = axesLocked ? 'Axes: Fixed' : 'Axes: Auto';
+        $('optLockAxes').checked = axesLocked;
+        $('axesManualInputs').style.opacity = axesLocked ? '1' : '0.45';
+        const viewKey = activeTab === 'irf' ? 'eff' : activeTab;
+        $('axesViewName').textContent = viewKey === 'eff' ? 'k̃' : viewKey === 'per' ? 'k' : 'K';
+        $('inpXMax').value = customAxes[viewKey].xMax;
+        $('inpY1Max').value = customAxes[viewKey].y1Max;
+        $('inpY2Max').value = Math.round(customAxes[viewKey].y2Max * 100);
+      }
+
+      function syncIRFShockUI() {
+        const t = irfState.shockType;
+        const meta = {
+          s:     { lbl: 'New Value (s)', min: 0.01, max: 0.95, step: 0.01, hint: `Baseline: s = ${state.s.toFixed(2)}` },
+          g:     { lbl: 'New Value (g)', min: 0, max: 0.15, step: 0.002, hint: `Baseline: g = ${state.g.toFixed(3)}` },
+          n:     { lbl: 'New Value (n)', min: 0, max: 0.15, step: 0.002, hint: `Baseline: n = ${state.n.toFixed(3)}` },
+          delta: { lbl: 'New Value (δ)', min: 0.005, max: 0.25, step: 0.005, hint: `Baseline: δ = ${state.delta.toFixed(3)}` },
+          alpha: { lbl: 'New Value (α)', min: 0.05, max: 0.85, step: 0.01, hint: `Baseline: α = ${state.alpha.toFixed(2)}` },
+          k0:    { lbl: 'Factor (k̃ × m)', min: 0.2, max: 2.0, step: 0.05, hint: '0.80 = -20% capital' },
+          A0:    { lbl: 'Factor (A × m)', min: 0.3, max: 2.5, step: 0.05, hint: '1.10 = +10% tech level' }
+        }[t];
+        $('irfMagLabel').textContent = meta.lbl;
+        $('irfMagSlider').min = meta.min;
+        $('irfMagSlider').max = meta.max;
+        $('irfMagSlider').step = meta.step;
+        $('irfMagHint').textContent = meta.hint;
+        $('irfMagSlider').value = irfState.magnitude;
+        $('irfMagInput').value = irfState.magnitude;
+      }
+
+      function renderAll() {
+        syncSidebarUI();
+        syncAxisUI();
+        const p = getActiveParams();
+        updateKPIs(p);
+
+        const isIRF = activeTab === 'irf';
+        $('viewTwoRows').classList.toggle('hidden', isIRF);
+        $('viewIRF').classList.toggle('hidden', !isIRF);
+
+        if (isIRF) {
+          syncIRFShockUI();
+          renderIRF();
+          return;
+        }
+
+        const m = computeMetrics(p);
+        if (activeTab === 'eff') {
+          $('row1Title').innerHTML = 'Figure 1a. Production, Saving, Break-Even &amp; Profit Tangent';
+          $('row1Legend').innerHTML = `<span style="color:${ML.black}"><b>&mdash;</b> f(k̃)</span><span style="color:${ML.blue}"><b>&mdash;</b> s·f(k̃)</span><span style="color:${ML.orange}"><b>&mdash;</b> (n+g<sub>eff</sub>+&delta;)k̃</span>`;
+          $('row2Title').innerHTML = 'Figure 1b. Growth Dynamics';
+          $('row2Subtitle').textContent = `γ_k̃ = ${(m.gk0 * 100).toFixed(2)}%  |  γ_ỹ = ${(m.gy0 * 100).toFixed(2)}%  |  Break-even = ${(m.breakEven * 100).toFixed(2)}%`;
+          $('row2Legend').innerHTML = `<span style="color:${ML.blue}"><b>&mdash;</b> s·f(k̃)/k̃</span><span style="color:${ML.purple}"><b>--</b> output curve</span><span style="color:${ML.orange}"><b>&mdash;</b> n+g<sub>eff</sub>+&delta;</span>`;
+          $('howToReadCard').classList.add('hidden');
+        } else if (activeTab === 'per') {
+          $('row1Title').innerHTML = 'Figure 1a. Per-Worker Production, Saving &amp; Break-Even (y vs k)';
+          $('row1Legend').innerHTML = `<span style="color:${ML.black}"><b>&mdash;</b> y(k)</span><span style="color:${ML.blue}"><b>&mdash;</b> s·y(k)</span><span style="color:${ML.orange}"><b>&mdash;</b> (n+&delta;)k</span>`;
+          $('row2Title').innerHTML = 'Figure 1b. Per-Worker Growth Dynamics';
+          $('row2Subtitle').textContent = `Snapshot A₀ = ${p.A0.toFixed(1)}  |  BGP growth rate g_eff = ${(m.gEff * 100).toFixed(2)}%`;
+          $('row2Legend').innerHTML = `<span style="color:${ML.blue}"><b>&mdash;</b> s·y/k</span><span style="color:${ML.purple}"><b>--</b> output curve</span><span style="color:${ML.orange}"><b>&mdash;</b> n+&delta;</span>`;
+          $('howToReadCard').classList.remove('hidden');
+          $('howToReadTitle').textContent = 'Note: Per-Worker View (y vs k = K/L)';
+          $('howToReadBody').innerHTML = 'Holds A<sub>0</sub> constant as a snapshot. Break-even is (n+&delta;)k in Panel A and flat n+&delta; in Panel B. On the balanced growth path with g &gt; 0, both k and y grow forever at rate g<sub>eff</sub>.';
+        } else {
+          $('row1Title').innerHTML = 'Figure 1a. Aggregate Production, Saving &amp; Depreciation (Y vs K)';
+          $('row1Legend').innerHTML = `<span style="color:${ML.black}"><b>&mdash;</b> Y(K)</span><span style="color:${ML.blue}"><b>&mdash;</b> s·Y(K)</span><span style="color:${ML.orange}"><b>&mdash;</b> &delta;K</span>`;
+          $('row2Title').innerHTML = 'Figure 1b. Aggregate Growth Dynamics';
+          $('row2Subtitle').textContent = `Snapshot A₀ = ${p.A0.toFixed(1)}, L₀ = ${p.L0.toFixed(0)}  |  BGP growth rate n+g_eff = ${((p.n + m.gEff) * 100).toFixed(2)}%`;
+          $('row2Legend').innerHTML = `<span style="color:${ML.blue}"><b>&mdash;</b> s·Y/K</span><span style="color:${ML.purple}"><b>--</b> output curve</span><span style="color:${ML.orange}"><b>&mdash;</b> &delta;</span>`;
+          $('howToReadCard').classList.remove('hidden');
+          $('howToReadTitle').textContent = 'Note: Aggregate Levels View (Y vs K)';
+          $('howToReadBody').innerHTML = 'Holds A<sub>0</sub> and L<sub>0</sub> constant as a snapshot. Break-even is &delta;K in Panel A and flat &delta; in Panel B. On the balanced growth path, K and Y grow together at rate n + g<sub>eff</sub>.';
+        }
+
+        const c1 = prepareCanvas(canvasRow1);
+        const c2 = prepareCanvas(canvasRow2);
+        drawTwoRowCharts(c1.ctx, c1.w, c1.h, c2.ctx, c2.w, c2.h, activeTab, p);
+      }
+
+      // =========================================================================
+      // 7. ANIMATION & PNG EXPORT
+      // =========================================================================
+      function startAnim(fromZero = false) {
+        if (!hasBaselineDiff()) return;
+        if (fromZero || animT >= 0.999) animT = 0;
+        animPlaying = true;
+        animStartTime = performance.now() - animT * ANIM_DURATION;
+        $('animPlayLabel').textContent = 'Pause';
+        const step = (now) => {
+          if (!animPlaying) return;
+          const raw = Math.min(1, (now - animStartTime) / ANIM_DURATION);
+          animT = easeInOutCubic(raw);
+          $('animScrubber').value = String(Math.round(raw * 100));
+          $('animPct').textContent = `${Math.round(raw * 100)}%`;
+          renderAll();
+          if (raw < 1) animRafId = requestAnimationFrame(step);
+          else { animPlaying = false; animT = 1; $('animPlayLabel').textContent = 'Play Shift'; }
+        };
+        if (animRafId) cancelAnimationFrame(animRafId);
+        animRafId = requestAnimationFrame(step);
+      }
+
+      function pauseAnim() {
+        animPlaying = false;
+        if (animRafId) cancelAnimationFrame(animRafId);
+        $('animPlayLabel').textContent = 'Resume';
+      }
+
+      function exportPNG() {
+        const out = document.createElement('canvas');
+        const dpr = 2, W = 880, isIRF = activeTab === 'irf', H = isIRF ? 660 : 810;
+        out.width = W * dpr;
+        out.height = H * dpr;
+        const ctx = out.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        const titleMap = {
+          eff: 'Solow-Swan Model — Effective-Worker View (k̃)',
+          per: 'Solow-Swan Model — Per-Worker View (y vs k)',
+          lvl: 'Solow-Swan Model — Aggregate Levels View (Y vs K)',
+          irf: 'Solow-Swan Model — Impulse Response Function (IRF)'
+        };
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 18px "Times New Roman", Times, serif';
+        ctx.fillText(titleMap[activeTab], 28, 34);
+
+        const gEff = getGeff(state);
+        ctx.fillStyle = '#444444';
+        ctx.font = '12px "Courier New", Courier, monospace';
+        ctx.fillText(
+          `Tech: ${state.tech} | α=${state.alpha.toFixed(2)} s=${state.s.toFixed(2)} n=${state.n.toFixed(3)} g=${state.g.toFixed(3)} (g_eff=${gEff.toFixed(3)}) δ=${state.delta.toFixed(3)} k̃₀=${state.k0.toFixed(2)}`,
+          28, 54
+        );
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(28, 64);
+        ctx.lineTo(W - 28, 64);
+        ctx.stroke();
+
+        if (!isIRF) {
+          ctx.fillStyle = '#000';
+          ctx.font = 'bold 13px "Times New Roman", Times, serif';
+          ctx.fillText($('row1Title').textContent, 28, 84);
+          ctx.drawImage(canvasRow1, 20, 92, W - 40, 350);
+          ctx.fillText($('row2Title').textContent, 28, 464);
+          ctx.drawImage(canvasRow2, 20, 472, W - 40, 310);
+        } else {
+          let yPos = 84;
+          ctx.fillStyle = '#000';
+          ctx.font = 'bold 13px "Times New Roman", Times, serif';
+          if (!$('irfLevelsWrap').classList.contains('hidden')) {
+            ctx.fillText($('irfLevelsTitle').textContent, 28, yPos);
+            ctx.drawImage(canvasIRFLevels, 20, yPos + 8, W - 40, 270);
+            yPos += 296;
+          }
+          if (!$('irfRatesWrap').classList.contains('hidden')) {
+            ctx.fillText($('irfRatesTitle').textContent, 28, yPos);
+            ctx.drawImage(canvasIRFRates, 20, yPos + 8, W - 40, 240);
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = `solow-swan-${activeTab}.png`;
+        link.href = out.toDataURL('image/png');
+        link.click();
+      }
+
+      // =========================================================================
+      // 8. EVENT LISTENERS
+      // =========================================================================
+      $('btnMobileToggle').addEventListener('click', () => $('sidebarBody').classList.toggle('hidden'));
+
+      document.querySelectorAll('.tech-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tech = btn.dataset.tech;
+          irfState.manualOverride = false;
+          animT = 1;
+          renderAll();
+        });
+      });
+
+      Object.keys(PARAM_META).forEach((k) => {
+        $(`slider-${k}`).addEventListener('input', () => {
+          state[k] = parseFloat($(`slider-${k}`).value);
+          irfState.manualOverride = false;
+          animT = 1;
+          renderAll();
+        });
+      });
+
+      let popParam = null;
+      const popover = $('paramPopover');
+      document.querySelectorAll('.val-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          popParam = btn.dataset.param;
+          const sl = $(`slider-${popParam}`);
+          $('popTitle').textContent = PARAM_META[popParam].label;
+          $('popVal').value = state[popParam];
+          $('popMax').value = sl.max;
+          const rect = btn.getBoundingClientRect();
+          popover.style.left = `${Math.min(rect.left, window.innerWidth - 230)}px`;
+          popover.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 150)}px`;
+          popover.classList.remove('hidden');
+          $('popVal').focus();
+          $('popVal').select();
+        });
+      });
+
+      const applyPopover = () => {
+        if (!popParam) return;
+        const sl = $(`slider-${popParam}`);
+        const newMax = parseFloat($('popMax').value);
+        const newVal = parseFloat($('popVal').value);
+        if (Number.isFinite(newMax) && newMax > PARAM_META[popParam].min) sl.max = String(newMax);
+        if (Number.isFinite(newVal)) {
+          const clamped = Math.max(PARAM_META[popParam].min, Math.min(parseFloat(sl.max), newVal));
+          state[popParam] = clamped;
+          sl.value = String(clamped);
+          irfState.manualOverride = false;
+          animT = 1;
+        }
+        popover.classList.add('hidden');
+        renderAll();
+      };
+      $('popApply').addEventListener('click', applyPopover);
+      $('popClose').addEventListener('click', () => popover.classList.add('hidden'));
+      [$('popVal'), $('popMax')].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') applyPopover();
+          if (e.key === 'Escape') popover.classList.add('hidden');
+        });
+      });
+
+      $('btnFreeze').addEventListener('click', () => {
+        frozenBaseline = { ...state };
+        irfState.manualOverride = false;
+        animT = 1;
+        renderAll();
+      });
+      $('btnClearBaseline').addEventListener('click', () => {
+        frozenBaseline = null;
+        irfState.manualOverride = false;
+        pauseAnim();
+        animT = 1;
+        renderAll();
+      });
+      $('btnResetParams').addEventListener('click', () => {
+        Object.assign(state, DEFAULTS);
+        animT = 1;
+        renderAll();
+      });
+
+      $('btnAnimPlay').addEventListener('click', () => { if (animPlaying) pauseAnim(); else startAnim(animT >= 0.999); });
+      $('btnAnimReplay').addEventListener('click', () => startAnim(true));
+      $('animScrubber').addEventListener('input', () => {
+        if (!hasBaselineDiff()) return;
+        pauseAnim();
+        const raw = parseFloat($('animScrubber').value) / 100;
+        animT = raw;
+        $('animPct').textContent = `${Math.round(raw * 100)}%`;
+        renderAll();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+          renderAll();
+        });
+      });
+
+      $('btnLabels').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('menuAxes').classList.add('hidden');
+        $('menuLabels').classList.toggle('hidden');
+      });
+      const overlayMap = [
+        ['optGoldenRule', 'goldenRule'],
+        ['optTangent', 'tangent'],
+        ['optVLines', 'vlines'],
+        ['optPointLabels', 'pointLabels'],
+        ['optWageLabel', 'wageLabel'],
+        ['optConsBar', 'consBar'],
+        ['optGrowthLabels', 'growthLabels'],
+        ['optTicks', 'ticks']
+      ];
+      overlayMap.forEach(([id, key]) => $(id).addEventListener('change', () => { overlays[key] = $(id).checked; renderAll(); }));
+      $('btnLabelsAll').addEventListener('click', () => { overlayMap.forEach(([id, key]) => { overlays[key] = true; $(id).checked = true; }); renderAll(); });
+      $('btnLabelsNone').addEventListener('click', () => { overlayMap.forEach(([id, key]) => { overlays[key] = false; $(id).checked = false; }); renderAll(); });
+
+      $('btnAxes').addEventListener('click', (e) => {
+        e.stopPropagation();
+        $('menuLabels').classList.add('hidden');
+        $('menuAxes').classList.toggle('hidden');
+      });
+      $('optLockAxes').addEventListener('change', () => { axesLocked = $('optLockAxes').checked; renderAll(); });
+      ['inpXMax', 'inpY1Max', 'inpY2Max'].forEach((id) => {
+        $(id).addEventListener('change', () => {
+          const viewKey = activeTab === 'irf' ? 'eff' : activeTab;
+          const v = parseFloat($(id).value);
+          if (!Number.isFinite(v) || v <= 0) return;
+          if (id === 'inpXMax') customAxes[viewKey].xMax = v;
+          if (id === 'inpY1Max') customAxes[viewKey].y1Max = v;
+          if (id === 'inpY2Max') customAxes[viewKey].y2Max = v / 100;
+          renderAll();
+        });
+      });
+      $('btnResetAxes').addEventListener('click', () => {
+        const viewKey = activeTab === 'irf' ? 'eff' : activeTab;
+        customAxes[viewKey] = { ...DEFAULT_AXES[viewKey] };
+        axesLocked = true;
+        renderAll();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#menuLabels') && !e.target.closest('#btnLabels')) $('menuLabels').classList.add('hidden');
+        if (!e.target.closest('#menuAxes') && !e.target.closest('#btnAxes')) $('menuAxes').classList.add('hidden');
+        if (!e.target.closest('#paramPopover') && !e.target.closest('.val-btn')) popover.classList.add('hidden');
+      });
+
+      $('btnDownloadPng').addEventListener('click', exportPNG);
+
+      const getXFromPointer = (canvas, clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        const pw = rect.width - PAD.left - PAD.right;
+        const { xMax } = getViewRanges(activeTab, getActiveParams());
+        return Math.max(0, Math.min(xMax, ((clientX - rect.left - PAD.left) / pw) * xMax));
+      };
+      const updateK0FromPointer = (canvas, clientX) => {
+        const p = getActiveParams();
+        const scale = getScaleFactor(activeTab, p);
+        const slMax = parseFloat($('slider-k0').max);
+        state.k0 = Math.max(0.10, Math.min(slMax, getXFromPointer(canvas, clientX) / scale));
+        animT = 1;
+        renderAll();
+      };
+      [canvasRow1, canvasRow2].forEach((cvs) => {
+        cvs.addEventListener('pointerdown', (e) => {
+          if (activeTab === 'irf') return;
+          isDraggingK0 = true;
+          cvs.setPointerCapture(e.pointerId);
+          updateK0FromPointer(cvs, e.clientX);
+        });
+        cvs.addEventListener('pointermove', (e) => {
+          if (activeTab === 'irf') return;
+          hoverXVal = getXFromPointer(cvs, e.clientX);
+          if (isDraggingK0) updateK0FromPointer(cvs, e.clientX);
+          else renderAll();
+        });
+        cvs.addEventListener('pointerup', () => { isDraggingK0 = false; });
+        cvs.addEventListener('pointerleave', () => { if (!isDraggingK0) { hoverXVal = null; renderAll(); } });
+      });
+
+      document.querySelectorAll('input[name="irfInit"]').forEach((r) => {
+        r.addEventListener('change', () => { irfState.initMode = r.value; renderIRF(); });
+      });
+      $('irfShockType').addEventListener('change', () => {
+        irfState.shockType = $('irfShockType').value;
+        irfState.manualOverride = true;
+        const defaults = { s: Math.min(0.9, +(state.s * 1.5).toFixed(2)), g: +(state.g + 0.01).toFixed(3), n: +(state.n + 0.01).toFixed(3), delta: +(state.delta + 0.02).toFixed(3), alpha: Math.min(0.8, +(state.alpha + 0.05).toFixed(2)), k0: 0.80, A0: 1.10 };
+        irfState.magnitude = defaults[irfState.shockType];
+        syncIRFShockUI();
+        renderIRF();
+      });
+      $('irfMagSlider').addEventListener('input', () => {
+        irfState.magnitude = parseFloat($('irfMagSlider').value);
+        $('irfMagInput').value = irfState.magnitude;
+        irfState.manualOverride = true;
+        renderIRF();
+      });
+      $('irfMagInput').addEventListener('change', () => {
+        const v = parseFloat($('irfMagInput').value);
+        if (Number.isFinite(v)) { irfState.magnitude = v; $('irfMagSlider').value = v; irfState.manualOverride = true; renderIRF(); }
+      });
+      $('irfT').addEventListener('input', () => { irfState.T = parseInt($('irfT').value, 10); $('irfTVal').textContent = irfState.T; renderIRF(); });
+      $('irfTShock').addEventListener('input', () => { irfState.tShock = parseInt($('irfTShock').value, 10); $('irfTShockVal').textContent = irfState.tShock; renderIRF(); });
+      $('irfLogScale').addEventListener('change', () => { irfState.logScale = $('irfLogScale').checked; renderIRF(); });
+      $('btnRevertManual').addEventListener('click', () => { irfState.manualOverride = true; renderIRF(); });
+      document.querySelectorAll('.irf-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          irfState.displayMode = btn.dataset.irfmode;
+          document.querySelectorAll('.irf-mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.irfmode === irfState.displayMode));
+          renderIRF();
+        });
+      });
+
+      document.querySelectorAll('.irf-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          irfState.manualOverride = true;
+          const p = btn.dataset.preset;
+          if (p === 's_up50') { irfState.shockType = 's'; irfState.magnitude = Math.min(0.95, +(state.s * 1.5).toFixed(3)); }
+          if (p === 'g_up1')  { irfState.shockType = 'g'; irfState.magnitude = +(state.g + 0.01).toFixed(3); }
+          if (p === 'n_up1')  { irfState.shockType = 'n'; irfState.magnitude = +(state.n + 0.01).toFixed(3); }
+          if (p === 'k_down20') { irfState.shockType = 'k0'; irfState.magnitude = 0.80; }
+          if (p === 'A_up10') { irfState.shockType = 'A0'; irfState.magnitude = 1.10; }
+          $('irfShockType').value = irfState.shockType;
+          syncIRFShockUI();
+          renderIRF();
+        });
+      });
+
+      const pillWrap = $('irfVarPills');
+      IRF_VARS.forEach((v) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = v.label;
+        b.title = v.name;
+        const updateStyle = () => b.classList.toggle('active', irfState.selectedVars.has(v.id));
+        updateStyle();
+        b.addEventListener('click', () => {
+          if (irfState.selectedVars.has(v.id)) {
+            if (irfState.selectedVars.size > 1) irfState.selectedVars.delete(v.id);
+          } else {
+            irfState.selectedVars.add(v.id);
+          }
+          updateStyle();
+          renderIRF();
+        });
+        pillWrap.appendChild(b);
+      });
+
+      const tooltip = $('irfTooltip');
+      [canvasIRFLevels, canvasIRFRates].forEach((cvs) => {
+        cvs.addEventListener('mousemove', (e) => {
+          if (!lastSim || activeTab !== 'irf') return;
+          const rect = cvs.getBoundingClientRect();
+          const pw = rect.width - PAD.left - PAD.right;
+          const frac = (e.clientX - rect.left - PAD.left) / pw;
+          if (frac < 0 || frac > 1) { tooltip.classList.add('hidden'); return; }
+          const targetT = frac * lastSim.T;
+          let idx = 0, minD = Infinity;
+          lastSim.shock.t.forEach((tv, i) => {
+            const d = Math.abs(tv - targetT);
+            if (d < minD) { minD = d; idx = i; }
+          });
+          const sel = IRF_VARS.filter((v) => irfState.selectedVars.has(v.id));
+          tooltip.innerHTML = `<div style="font-weight:bold; border-bottom:1px solid #000; margin-bottom:3px;">t = ${lastSim.shock.t[idx].toFixed(2)}</div>` +
+            sel.map((v) => {
+              const bv = lastSim.base[v.id][idx];
+              const sv = lastSim.shock[v.id][idx];
+              const txt = irfState.displayMode === 'dev'
+                ? (v.isRate ? `${sv - bv >= 0 ? '+' : ''}${(sv - bv).toFixed(2)} pp` : `${((sv / Math.max(1e-9, bv)) - 1) * 100 >= 0 ? '+' : ''}${(((sv / Math.max(1e-9, bv)) - 1) * 100).toFixed(2)}%`)
+                : `${sv.toFixed(v.isRate ? 2 : 3)}${v.isRate ? '%' : ''}`;
+              return `<div style="display:flex; justify-content:space-between; gap:12px;"><span style="color:${v.color};">${v.label}</span><span>${txt}</span></div>`;
+            }).join('');
+          tooltip.style.left = `${Math.min(e.clientX + 12, window.innerWidth - 200)}px`;
+          tooltip.style.top = `${Math.min(e.clientY + 12, window.innerHeight - 160)}px`;
+          tooltip.classList.remove('hidden');
+        });
+        cvs.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+      });
+
+      window.addEventListener('resize', () => renderAll());
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
